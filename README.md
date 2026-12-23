@@ -24,19 +24,57 @@ An interactive UI/UX prototype of a district-level platform that links **Anganwa
 
 React 19 · TypeScript · Vite · React Router (hash routing) · Recharts · lucide-react · hand-written CSS design system. State is a small in-browser store persisted to `localStorage` (no backend).
 
-## Getting started
+## How to run
 
-Requires Node.js 20+.
+### 1. Prerequisites
+
+- **Node.js 20 or newer** (includes `npm`). Check with `node -v` and `npm -v`. Download from <https://nodejs.org> if missing.
+- **Git** (only needed to clone the repository).
+- A modern browser (Chrome, Edge, Firefox or Safari).
+
+### 2. Get the code
+
+```bash
+git clone https://github.com/<your-username>/<repo-name>.git
+cd <repo-name>
+```
+
+Or download the ZIP from GitHub, extract it and open a terminal in the extracted folder.
+
+### 3. Install dependencies
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
 ```
 
+### 4. Start the app (development)
+
 ```bash
-npm run build      # type-check + production build into dist/
-npm run preview    # serve the production build on :4173
+npm run dev
 ```
+
+Then open **<http://localhost:5173>** in your browser. The landing page appears first; press **Login**, choose a role, and continue. The page reloads automatically when you edit code. Stop the server with `Ctrl + C`.
+
+### 5. Production build (optional)
+
+```bash
+npm run build      # type-checks, then builds into dist/
+npm run preview    # serves the build at http://localhost:4173
+```
+
+The build is a static site, so the `dist/` folder can be hosted on any static host. Routing uses the URL hash (`#/...`), so no server rewrite rules are needed.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `npm: command not found` | Install Node.js 20+ and reopen the terminal. |
+| Port 5173 already in use | Stop the other process, or run `npx vite --port 3000` and open that port. |
+| Blank page or odd data after pulling updates | Open **Profile menu → Reset demo data**, or clear the site's local storage in the browser. |
+| Install errors after switching Node versions | Delete the `node_modules` folder and run `npm install` again. |
+| Landing photos missing | Check that `public/images/hero-1.jpg` to `hero-4.jpg` exist; the page falls back to illustrations. |
+
+All demo data lives in your browser's `localStorage`, so nothing is sent anywhere and each browser starts fresh.
 
 ## Demo walkthrough
 
