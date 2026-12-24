@@ -75,7 +75,7 @@ export function Shell() {
   const items = nav[p.role]; const mobileRole = roleMeta[p.role].mobile;
   const unread = noticesFor(s, p).filter(n => !n.readBy.includes(p.id)).length;
   const hdrRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { const h = (e: MouseEvent) => { if (!hdrRef.current?.contains(e.target as Node)) setMenu(null); }; document.addEventListener('mousedown', h); return () => document.removeEventListener('mousedown', h); }, []);
+  useEffect(() => { const h = (e: MouseEvent) => { const t = e.target as HTMLElement; if (t.closest?.('.scrim,.bottomnav')) return; if (!hdrRef.current?.contains(t)) setMenu(null); }; document.addEventListener('mousedown', h); return () => document.removeEventListener('mousedown', h); }, []);
   useEffect(() => { setMenu(null); setQ(''); window.scrollTo(0, 0); }, [loc.pathname]);
   const [offerTour, setOfferTour] = useState(false);
   useEffect(() => { if (!ui.onboarded[p.id]) setOfferTour(true); else setOfferTour(false); }, [p.id]);

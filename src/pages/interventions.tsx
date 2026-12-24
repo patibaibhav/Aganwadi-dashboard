@@ -108,7 +108,7 @@ export function InterventionDetail() {
   const esc = s.escalations.filter(e => e.interventionId === i.id);
   return (
     <>
-      <div className="card tint mb">
+      <div className="card profile-card mb">
         <div className="row between wrap" style={{ alignItems: 'flex-start' }}>
           <div><div className="tag-row"><b className="small">{i.id}</b><Badge tone="outline">{i.sector}</Badge><PriorityBadge p={i.priority} urgent={i.urgent} /><StageBadge i={i} /><FlagBadge f={i.flag} />{over && <Badge tone="crit" icon={<Clock size={12} />}>Overdue</Badge>}</div>
             <h1 className="mt-s">{i.title}</h1><p className="muted small">Beneficiary: <b>{masked ? mask(i.beneficiary) : i.beneficiary}</b> · {scDept(i)} · Created {fmtDate(i.createdAt)}</p></div>
@@ -185,7 +185,7 @@ function GuardianCase({ i }: { i: Intervention }) {
   return (
     <>
       <Link to="/interventions" className="small">← All requests</Link>
-      <div className="card tint mt-s"><h1>{i.title}</h1><p className="muted">For: {i.beneficiary}</p>
+      <div className="card profile-card mt-s"><h1>{i.title}</h1><p className="muted">For: {i.beneficiary}</p>
         <div className="mt-s">{i.stage >= 13 ? <Badge tone="ok" icon={<Check size={12} />}>Completed and checked</Badge> : i.flag === 'not_eligible' ? <Badge tone="neutral">Not eligible under current rules</Badge> : i.flag === 'reopened' ? <Badge tone="warn">We are re-checking this</Badge> : <Badge tone="prim">In progress</Badge>}</div>
         <p className="mt-s"><b>Where we are:</b> {i.flag ? flagPlain[i.flag] : st.plain}.</p></div>
       {need && <div className="mt"><Callout tone="warn"><b>What you need to do:</b> {need}</Callout></div>}

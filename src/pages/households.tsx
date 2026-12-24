@@ -41,7 +41,7 @@ export function HouseholdProfile() {
   const hist = [...ints.flatMap(i => i.timeline.map(t => ({ ...t, text: `[${i.id}] ${t.text}` }))), ...(as?.notes ?? []).map(n => ({ at: n.at, actor: n.by, role: n.role.toUpperCase(), text: `Assessment ${n.action}: ${n.text}`, kind: 'action' as const }))];
   return (
     <>
-      <div className="card tint mb">
+      <div className="card profile-card mb">
         <div className="row between wrap"><div><h1>{h.guardianName} household</h1><p className="muted small">{h.id} · {h.address} · {centreName(h.centreId)}</p>
           <div className="tag-row mt-s">{asBadge(as?.status)}<Badge tone="outline">{h.members.length} members</Badge><Badge tone="outline">{kids.length} enrolled children</Badge>{open.length > 0 && <Badge tone="prim">{open.length} open case(s)</Badge>}{ints.some(i => i.flag === 'reopened') && <Badge tone="crit" icon={<AlertTriangle size={12} />}>Reopened case</Badge>}</div></div>
           <div className="row wrap">{p.role === 'aww' && <Link className="btn primary" to={`/households/${h.id}/assess`} data-tour="primary">{as?.status === 'returned' ? 'Fix returned assessment' : as?.status === 'draft' ? 'Continue assessment' : as ? 'View / update assessment' : 'Start household assessment'}</Link>}{p.role === 'aww' && <Link className="btn" to={`/visits/new?hh=${h.id}`}>Plan / record visit</Link>}</div></div>

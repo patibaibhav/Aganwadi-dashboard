@@ -25,7 +25,7 @@ export function GuardianHome() {
   const hh = d.households[0]; const ints = d.interventions; const actions = ints.filter(i => needOf(i)); const visits = s.visits.filter(v => v.householdId === hh.id && v.status === 'planned');
   const done = ints.filter(i => i.stage >= 13);
   return (<>
-    <div className="hero-img mb" style={{ minHeight: '10rem', position: 'relative', background: 'linear-gradient(120deg,#0B1B3F,#1D4ED8)', color: '#fff' }}>
+    <div className="hero-img mb" style={{ minHeight: '10rem', position: 'relative', background: 'linear-gradient(120deg,#12403F 0%,#0C2B2C 55%,#0A1F22 100%)', color: '#fff' }}>
       <div style={{ position: 'absolute', inset: 0, opacity: .5 }}><Scene /></div>
       <div style={{ position: 'relative', padding: '1.5rem' }}><p style={{ opacity: .85 }} className="small">{t('Welcome')}</p><h1 style={{ color: '#fff' }}>{p.name}</h1><p style={{ maxWidth: '34rem', marginTop: '.3rem' }}>Here is how your children and family are doing, and what happens next. Nothing here needs a computer — just read and tap.</p></div></div>
     <Card className={`mb ${actions.length ? 'warn' : 'ok'}`} title={<><AlertTriangle size={18} /> {t('Actions needed from you')}</>}>

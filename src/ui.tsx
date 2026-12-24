@@ -270,11 +270,11 @@ export function DataTable<T>({ rows, cols, rowKey, onRow, search, filters, pageS
 // ---------- charts ----------
 export const PAL = { teal: 'var(--primary)', blue: '#2F6FEB', amber: '#E59A12', red: '#D9392B', green: '#1E9E5A', grey: '#98A2B3', ink: 'var(--text)' };
 function useAnim() { return !useUi().prefs.motion; }
-function ChartShell({ title, sub, tip, children, legend, data, cols, source }: { title: string; sub?: string; tip?: ReactNode; children: ReactNode; legend?: { name: string; color: string }[]; data: Record<string, string | number>[]; cols: string[]; source?: string }) {
+function ChartShell({ title, sub, tip, children, legend, data, cols, source, height }: { height?: number; title: string; sub?: string; tip?: ReactNode; children: ReactNode; legend?: { name: string; color: string }[]; data: Record<string, string | number>[]; cols: string[]; source?: string }) {
   return (
     <Card title={title} tip={tip}>
       {sub && <p className="small muted" style={{ marginTop: '-.4rem', marginBottom: '.5rem' }}>{sub}</p>}
-      <div className="chart-wrap" role="img" aria-label={`${title}. ${data.slice(0, 8).map(d => cols.map(c => d[c]).join(' ')).join('; ')}`}>{children}</div>
+      <div className="chart-wrap" style={height ? { height } : undefined} role="img" aria-label={`${title}. ${data.slice(0, 8).map(d => cols.map(c => d[c]).join(' ')).join('; ')}`}>{children}</div>
       {legend && <div className="legend">{legend.map(l => <span key={l.name}><i style={{ background: l.color }} />{l.name}</span>)}</div>}
       <details className="data"><summary>View data table</summary><table><thead><tr>{cols.map(c => <th key={c}>{c}</th>)}</tr></thead><tbody>{data.map((d, i) => <tr key={i}>{cols.map(c => <td key={c}>{d[c]}</td>)}</tr>)}</tbody></table></details>
       {source && <p className="xs muted mt-s">Source: {source}</p>}
@@ -282,6 +282,12 @@ function ChartShell({ title, sub, tip, children, legend, data, cols, source }: {
   );
 }
 const axisStyle = { fontSize: 12, fill: 'var(--text2)' };
+// One-line category label with ellipsis; full text on hover. Keeps horizontal charts uncluttered.
+function CatTick({ x, y, payload, max = 20 }: { x?: number; y?: number; payload?: { value: string }; max?: number }) {
+  const v = String(payload?.value ?? ''); const short = v.length > max ? v.slice(0, max - 1).trimEnd() + '…' : v;
+  return <g transform={`translate(${x},${y})`}><title>{v}</title><text x={-6} y={0} dy={4} textAnchor="end" fontSize={12} fill="var(--text2)">{short}</text></g>;
+}
+const rowH = (n: number) => Math.max(240, n * 38 + 56);
 export function Donut({ title, data, onSlice, tip, source, sub }: { title: string; data: { name: string; value: number; color: string }[]; onSlice?: (name: string) => void; tip?: ReactNode; source?: string; sub?: string }) {
   const anim = useAnim(); const total = data.reduce((a, b) => a + b.value, 0);
   return (
@@ -293,24 +299,24 @@ export function Donut({ title, data, onSlice, tip, source, sub }: { title: strin
 export function HBar({ title, data, unit = '', max, onBar, color = PAL.teal, tip, source, sub, xLabel }: { title: string; data: { name: string; value: number }[]; unit?: string; max?: number; onBar?: (n: string) => void; color?: string; tip?: ReactNode; source?: string; sub?: string; xLabel?: string }) {
   const anim = useAnim();
   return (
-    <ChartShell title={title} sub={sub} tip={tip} source={source} data={data.map(d => ({ Name: d.name, Value: d.value + unit }))} cols={['Name', 'Value']} legend={[{ name: xLabel ?? `Value${unit ? ' (' + unit + ')' : ''}`, color }]}>
-      <ResponsiveContainer><BarChart data={data} layout="vertical" margin={{ left: 10, right: 24 }}><CartesianGrid horizontal={false} stroke="var(--border)" /><XAxis type="number" domain={[0, max ?? 'auto']} tick={axisStyle} unit={unit} /><YAxis type="category" dataKey="name" width={120} tick={axisStyle} /><Tooltip formatter={(v) => String(v) + unit} cursor={{ fill: 'var(--mint)' }} /><Bar dataKey="value" fill={color} radius={[0, 6, 6, 0]} isAnimationActive={anim} label={{ position: 'right', fontSize: 12, fill: 'var(--text)' }} onClick={(d: { name?: string }) => d.name && onBar?.(d.name)} style={{ cursor: onBar ? 'pointer' : 'default' }} /></BarChart></ResponsiveContainer>
+    <ChartShell title={title} sub={sub} tip={tip} source={source} data={data.map(d => ({ Name: d.name, Value: d.value + unit }))} cols={['Name', 'Value']} legend={[{ name: xLabel ?? `Value${unit ? ' (' + unit + ')' : ''}`, color }]} height={rowH(data.length)}>
+      <ResponsiveContainer><BarChart data={data} layout="vertical" margin={{ left: 10, right: 24 }}><CartesianGrid horizontal={false} stroke="var(--border)" /><XAxis type="number" domain={[0, max ?? 'auto']} tick={axisStyle} unit={unit} /><YAxis type="category" dataKey="name" width={130} tick={<CatTick />} interval={0} /><Tooltip formatter={(v) => String(v) + unit} cursor={{ fill: 'var(--mint)' }} /><Bar dataKey="value" fill={color} radius={[0, 6, 6, 0]} isAnimationActive={anim} label={{ position: 'right', fontSize: 12, fill: 'var(--text)' }} onClick={(d: { name?: string }) => d.name && onBar?.(d.name)} style={{ cursor: onBar ? 'pointer' : 'default' }} /></BarChart></ResponsiveContainer>
     </ChartShell>
   );
 }
 export function Stacked({ title, data, keys, onBar, tip, source, sub, horizontal }: { title: string; data: Record<string, string | number>[]; keys: { key: string; color: string }[]; onBar?: (name: string, key: string) => void; tip?: ReactNode; source?: string; sub?: string; horizontal?: boolean }) {
   const anim = useAnim();
   return (
-    <ChartShell title={title} sub={sub} tip={tip} source={source} data={data} cols={['name', ...keys.map(k => k.key)]} legend={keys.map(k => ({ name: k.key, color: k.color }))}>
-      <ResponsiveContainer><BarChart data={data} layout={horizontal ? 'vertical' : 'horizontal'} margin={{ left: horizontal ? 10 : 0, right: 12 }}><CartesianGrid vertical={!horizontal} horizontal={!!horizontal ? false : true} stroke="var(--border)" />{horizontal ? <><XAxis type="number" tick={axisStyle} /><YAxis type="category" dataKey="name" width={110} tick={axisStyle} /></> : <><XAxis dataKey="name" tick={axisStyle} /><YAxis tick={axisStyle} allowDecimals={false} /></>}<Tooltip cursor={{ fill: 'var(--mint)' }} /><Legend wrapperStyle={{ display: 'none' }} />{keys.map(k => <Bar key={k.key} dataKey={k.key} stackId="a" fill={k.color} isAnimationActive={anim} onClick={(d: { name?: string }) => d.name && onBar?.(d.name, k.key)} style={{ cursor: onBar ? 'pointer' : 'default' }} />)}</BarChart></ResponsiveContainer>
+    <ChartShell title={title} sub={sub} tip={tip} source={source} data={data} cols={['name', ...keys.map(k => k.key)]} legend={keys.map(k => ({ name: k.key, color: k.color }))} height={horizontal ? rowH(data.length) : undefined}>
+      <ResponsiveContainer><BarChart data={data} layout={horizontal ? 'vertical' : 'horizontal'} margin={{ left: horizontal ? 10 : 0, right: 12 }}><CartesianGrid vertical={!horizontal} horizontal={!!horizontal ? false : true} stroke="var(--border)" />{horizontal ? <><XAxis type="number" tick={axisStyle} allowDecimals={false} /><YAxis type="category" dataKey="name" width={130} tick={<CatTick />} interval={0} /></> : <><XAxis dataKey="name" tick={axisStyle} /><YAxis tick={axisStyle} allowDecimals={false} /></>}<Tooltip cursor={{ fill: 'var(--mint)' }} /><Legend wrapperStyle={{ display: 'none' }} />{keys.map(k => <Bar key={k.key} dataKey={k.key} stackId="a" fill={k.color} isAnimationActive={anim} onClick={(d: { name?: string }) => d.name && onBar?.(d.name, k.key)} style={{ cursor: onBar ? 'pointer' : 'default' }} />)}</BarChart></ResponsiveContainer>
     </ChartShell>
   );
 }
-export function Trend({ title, data, lines, unit = '', tip, source, sub, yLabel }: { title: string; data: Record<string, string | number>[]; lines: { key: string; color: string }[]; unit?: string; tip?: ReactNode; source?: string; sub?: string; yLabel?: string }) {
+export function Trend({ title, data, lines, unit = '', tip, source, sub, yLabel }: { title: string; data: Record<string, string | number>[]; lines: { key: string; color: string; dash?: boolean }[]; unit?: string; tip?: ReactNode; source?: string; sub?: string; yLabel?: string }) {
   const anim = useAnim();
   return (
     <ChartShell title={title} sub={sub} tip={tip} source={source} data={data} cols={['name', ...lines.map(l => l.key)]} legend={lines.map(l => ({ name: l.key, color: l.color }))}>
-      <ResponsiveContainer><LineChart data={data} margin={{ left: 0, right: 16, top: 8 }}><CartesianGrid stroke="var(--border)" /><XAxis dataKey="name" tick={axisStyle} /><YAxis tick={axisStyle} unit={unit} label={yLabel ? { value: yLabel, angle: -90, position: 'insideLeft', style: { fontSize: 11, fill: 'var(--text2)' } } : undefined} /><Tooltip />{lines.map(l => <Line key={l.key} type="monotone" dataKey={l.key} stroke={l.color} strokeWidth={2.5} dot={{ r: 4 }} isAnimationActive={anim} />)}</LineChart></ResponsiveContainer>
+      <ResponsiveContainer><LineChart data={data} margin={{ left: 0, right: 16, top: 8 }}><CartesianGrid stroke="var(--border)" /><XAxis dataKey="name" tick={axisStyle} /><YAxis tick={axisStyle} unit={unit} domain={[(m: number) => Math.max(0, Math.floor(m * 0.9)), (m: number) => Math.ceil(m * 1.06)]} label={yLabel ? { value: yLabel, angle: -90, position: 'insideLeft', style: { fontSize: 11, fill: 'var(--text2)' } } : undefined} /><Tooltip />{lines.map(l => <Line key={l.key} type="monotone" dataKey={l.key} stroke={l.color} strokeWidth={l.dash ? 2 : 3} strokeDasharray={l.dash ? '6 5' : undefined} dot={l.dash ? false : { r: 4, fill: l.color, stroke: 'var(--card)', strokeWidth: 2 }} activeDot={{ r: 6 }} isAnimationActive={anim} />)}</LineChart></ResponsiveContainer>
     </ChartShell>
   );
 }
