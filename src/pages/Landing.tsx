@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, BarChart3, ChevronLeft, ChevronRight, Eye, Globe, Languages, Lock, Pause, Play, ShieldCheck, Users } from 'lucide-react';
+import { ArrowRight, BadgeCheck, BarChart3, ChevronLeft, ChevronRight, Eye, Globe, Languages, Lock, Moon, Pause, Play, ShieldCheck, Sun, Users } from 'lucide-react';
 import { Logo, Modal } from '../ui';
 import { setPrefs, useUi } from '../store';
 import { LoginPanel } from './Login';
@@ -296,6 +296,7 @@ export default function Landing({ openLogin = false }: { openLogin?: boolean }) 
           <div className="row" style={{ gap: '.5rem' }}>
             <label className="lp-lang"><Languages size={16} aria-hidden="true" /><span className="sr">{t.lang}</span>
               <select value={lang} onChange={e => setPrefs({ lang: e.target.value as L })} aria-label={t.lang}><option value="en">English</option><option value="or">ଓଡ଼ିଆ</option><option value="hi">हिन्दी</option></select></label>
+            <button className="lp-theme" aria-label={(ui.prefs.theme === 'dark' || (ui.prefs.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) ? 'Switch to light mode' : 'Switch to dark mode'} title={(ui.prefs.theme === 'dark' || (ui.prefs.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) ? 'Light mode' : 'Dark mode'} onClick={() => setPrefs({ theme: (ui.prefs.theme === 'dark' || (ui.prefs.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) ? 'light' : 'dark' })}>{(ui.prefs.theme === 'dark' || (ui.prefs.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}</button>
             <button className="btn primary" onClick={() => setOpen(true)}><Lock size={15} />{t.login}</button>
           </div>
         </div>

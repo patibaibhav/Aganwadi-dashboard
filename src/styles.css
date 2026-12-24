@@ -2037,6 +2037,22 @@ tbody tr:hover {
   font-size: .85rem;
   box-shadow: none;
 }
+.lp-theme {
+  display: inline-grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  padding: 0;
+  color: var(--text2);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.lp-theme:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
 @media (max-width:900px) {
   .lp-links {
     display: none;
