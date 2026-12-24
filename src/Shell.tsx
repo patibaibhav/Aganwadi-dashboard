@@ -110,7 +110,7 @@ export function Shell() {
         <div className="brand"><Logo size={34} /><span className="bt">Integrated Anganwadi &amp; Household Welfare<small>Sundargarh pilot · prototype</small></span></div>
         <nav className="col" style={{ gap: '.15rem' }}>{primary.map(link)}
           {secondary.length > 0 && <><button className={`nl nl-more ${moreOpen ? 'open' : ''}`} onClick={() => setMoreOpen(!moreOpen)} aria-expanded={moreOpen}><span className="t">{moreOpen ? 'Fewer' : `More (${secondary.length})`}</span><ChevronDown size={15} className="chev" /></button>{moreOpen && secondary.map(link)}</>}</nav>
-        <div className="sb-foot"><button className="nl" style={{ background: 'none', border: 0, width: '100%', cursor: 'pointer' }} onClick={() => setUi({ sidebarCollapsed: !ui.sidebarCollapsed })} aria-label={ui.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{ui.sidebarCollapsed ? <ChevronsRight size={20} /> : <ChevronsLeft size={20} />}<span className="t">Collapse</span></button><div className="t xs" style={{ padding: '.4rem .75rem', opacity: .75 }}>Demo prototype · fictional data</div></div>
+        <div className="sb-foot"><button className="nl" style={{ background: 'none', border: 0, width: '100%', cursor: 'pointer' }} onClick={() => setUi({ sidebarCollapsed: !ui.sidebarCollapsed })} aria-label={ui.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{ui.sidebarCollapsed ? <ChevronsRight size={20} /> : <ChevronsLeft size={20} />}<span className="t">Collapse</span></button><div className="t xs" style={{ padding: '.4rem .75rem' }}>Demo prototype · fictional data</div></div>
       </aside>
       <div className="main">
         <header className="header" ref={hdrRef}>
